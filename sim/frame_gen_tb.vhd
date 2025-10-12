@@ -11,9 +11,14 @@ entity frame_gen_tb is
 end entity frame_gen_tb;
 
 architecture behavior of frame_gen_tb is
+  function slv_to_ascii(
+    slv: std_logic_vector ) return character is
+  begin
+    return character'val(to_integer(unsigned(slv)));
+  end function slv_to_ascii;
   component frame_gen is
     generic(
-      DATA_LENGTH     : natural := DATA_LENGTH); -- in bytes, min = 46B , max = 1500B
+      DATA_LENGTH     : natural range 46 to 1500 := DATA_LENGTH);
     port(
       clock           : in  std_logic;
       reset           : in  std_logic;
@@ -23,7 +28,7 @@ architecture behavior of frame_gen_tb is
       dest_address    : in  std_logic_vector(47 downto 0);
       src_address     : in  std_logic_vector(47 downto 0);
       frame_check_seq : in  std_logic_vector(31 downto 0);
-      data_out        : out std_logic_vector(7 downto 0));
+      data_out        : out std_logic_vector( 7 downto 0));
   end component frame_gen;
 
   signal s_clock           : std_logic;
@@ -34,8 +39,7 @@ architecture behavior of frame_gen_tb is
   signal s_dest_address    : std_logic_vector(47 downto 0);
   signal s_src_address     : std_logic_vector(47 downto 0);
   signal s_frame_check_seq : std_logic_vector(31 downto 0);
-  signal s_data_out        : std_logic_vector(7 downto 0);
-
+  signal s_data_out        : std_logic_vector( 7 downto 0);
   signal s_frame           : std_logic_vector(8*10-1 downto 0);
 
   constant PERIOD : time := 1 ns;
@@ -67,6 +71,7 @@ begin
 
   stimulus: process
     variable v_data : std_logic_vector(8*DATA_LENGTH-1 downto 0) := (others => '0');
+    variable char   : std_logic_vector(7 downto 0) := x"B5";
   begin
     s_reset <= '0';
     wait for PERIOD;
